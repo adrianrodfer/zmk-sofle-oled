@@ -1,5 +1,6 @@
 #define ZMK_POINTING_DEFAULT_MOVE_VAL 1200
-#define ZMK_POINTING_DEFAULT_SCRL_VAL 25
+/* 63 = 1 HID wheel step per detent (same as one mouse notch); 125 = 2 */
+#define ZMK_POINTING_DEFAULT_SCRL_VAL 63
 
 #include <input/processors.dtsi>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
@@ -13,11 +14,11 @@
 
 &mmv_input_listener { input-processors = <&zip_xy_scaler 2 1>; };
 
-&msc_input_listener { input-processors = <&zip_scroll_scaler 2 1>; };
-
+/* Constant speed: each detent emits exactly one report, no ramp delay */
 &msc {
-    acceleration-exponent = <1>;
-    time-to-max-speed-ms = <100>;
+    acceleration-exponent = <0>;
+    time-to-max-speed-ms = <0>;
+    trigger-period-ms = <16>;
     delay-ms = <0>;
 };
 
@@ -35,7 +36,8 @@
         #sensor-binding-cells = <0>;
         bindings = <&msc SCRL_DOWN>, <&msc SCRL_UP>;
 
-        tap-ms = <100>;
+        /* Must stay greater than &msc trigger-period-ms (16), or no tick fires */
+        tap-ms = <24>;
     };
 
     behaviors {
